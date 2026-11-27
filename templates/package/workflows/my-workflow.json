@@ -1,0 +1,84 @@
+{
+  "__export_version": "2.0",
+  "agent_profile_ids": [],
+  "business_purpose": "Replace with the business outcome this workflow is for.",
+  "category": "my-package",
+  "description": "Replace this description.",
+  "draft_edges": [
+    {
+      "from": {
+        "node_id": "node-webhook",
+        "port": "out"
+      },
+      "id": "edge-webhook-message",
+      "to": {
+        "node_id": "node-message",
+        "port": "in"
+      }
+    }
+  ],
+  "draft_nodes": [
+    {
+      "config": {
+        "method": "POST",
+        "response_mode": "immediate"
+      },
+      "label": "Webhook",
+      "node_id": "node-webhook",
+      "operator_slug": "webhook.trigger",
+      "operator_version": "1.0.0",
+      "ports": [
+        {
+          "is_default": true,
+          "label": "Received",
+          "port_id": "out"
+        },
+        {
+          "label": "Error",
+          "port_id": "error"
+        }
+      ]
+    },
+    {
+      "config": {
+        "template": "Received {{body.subject}}"
+      },
+      "label": "Compose message",
+      "node_id": "node-message",
+      "operator_slug": "data.template",
+      "operator_version": "1.0.0",
+      "ports": [
+        {
+          "is_default": true,
+          "label": "Rendered",
+          "port_id": "out"
+        },
+        {
+          "label": "Error",
+          "port_id": "error"
+        }
+      ]
+    }
+  ],
+  "editor_state": {
+    "node_positions": {
+      "node-message": {
+        "x": 320,
+        "y": 0
+      },
+      "node-webhook": {
+        "x": 0,
+        "y": 0
+      }
+    }
+  },
+  "name": "My workflow",
+  "organization_id": "@@env.ORGANIZATION_ID@@",
+  "slug": "my-workflow",
+  "sommatic": {
+    "key": "my-package.my-workflow",
+    "kind": "workflow",
+    "schema_version": "1.0"
+  },
+  "tags": []
+}

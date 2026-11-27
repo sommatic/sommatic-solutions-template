@@ -1,0 +1,264 @@
+{
+  "__export_version": "2.0",
+  "agent_profile_ids": [],
+  "business_purpose": "Route every support request to the right team without manual sorting.",
+  "category": "support",
+  "description": "Receives a support request by webhook, classifies it with the support taxonomy, notifies the team and opens a review task when the classification is uncertain.",
+  "draft_edges": [
+    {
+      "from": {
+        "node_id": "node-webhook",
+        "port": "out"
+      },
+      "id": "edge-webhook-classify",
+      "to": {
+        "node_id": "node-classify",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node_id": "node-classify",
+        "port": "success"
+      },
+      "id": "edge-classify-needs-review",
+      "to": {
+        "node_id": "node-needs-review",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node_id": "node-needs-review",
+        "port": "true"
+      },
+      "id": "edge-needs-review-task",
+      "to": {
+        "node_id": "node-review",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node_id": "node-needs-review",
+        "port": "false"
+      },
+      "id": "edge-needs-review-notify",
+      "to": {
+        "node_id": "node-notify",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node_id": "node-review",
+        "port": "created"
+      },
+      "id": "edge-review-notify",
+      "to": {
+        "node_id": "node-notify",
+        "port": "in"
+      }
+    }
+  ],
+  "draft_nodes": [
+    {
+      "config": {
+        "auth_config": {
+          "header_name": "x-webhook-token",
+          "secret": "@@secret.SUPPORT_WEBHOOK_TOKEN@@"
+        },
+        "auth_type": "header",
+        "method": "POST",
+        "response_mode": "immediate"
+      },
+      "description": "Expects a JSON body: { email, subject, message }.",
+      "label": "Support webhook",
+      "node_id": "node-webhook",
+      "operator_slug": "webhook.trigger",
+      "operator_version": "1.0.0",
+      "ports": [
+        {
+          "is_default": true,
+          "label": "Received",
+          "port_id": "out"
+        },
+        {
+          "label": "Error",
+          "port_id": "error"
+        }
+      ]
+    },
+    {
+      "config": {
+        "confidence_threshold": 0.7,
+        "decision_rules": [
+          "Refund requests are Billing, even when they mention a product."
+        ],
+        "general_considerations": [
+          "Prefer the most specific subcategory."
+        ],
+        "invocation_mode": "sync",
+        "knowledge_resource_id": "@@ref.support.taxonomy@@",
+        "language": "en",
+        "llm_provider_id": "@@env.LLM_PROVIDER_ID@@",
+        "llm_retry_max_attempts": 3,
+        "routing_hints_catalog": [
+          "billing-team",
+          "support-team",
+          "sales-team"
+        ],
+        "text": "From: {{ $json.body.email }}\nSubject: {{ $json.body.subject }}\n\n{{ $json.body.message }}"
+      },
+      "label": "Classify request",
+      "node_id": "node-classify",
+      "operator_slug": "ai.classify.triage",
+      "operator_version": "1.0.0",
+      "ports": [
+        {
+          "is_default": true,
+          "label": "Classified",
+          "port_id": "success"
+        },
+        {
+          "label": "Error",
+          "port_id": "error"
+        }
+      ]
+    },
+    {
+      "config": {
+        "expr": "{{ $json.needs_review === true }}",
+        "treat_missing_as": false
+      },
+      "label": "Needs review?",
+      "node_id": "node-needs-review",
+      "operator_slug": "flow.if",
+      "operator_version": "1.0.0",
+      "ports": [
+        {
+          "is_default": true,
+          "label": "True",
+          "port_id": "true"
+        },
+        {
+          "label": "False",
+          "port_id": "false"
+        },
+        {
+          "label": "Error",
+          "port_id": "error"
+        }
+      ]
+    },
+    {
+      "config": {
+        "assignee": "@@env.SUPPORT_REVIEWER@@",
+        "assignee_mode": "specific_user",
+        "description": "The classifier was not confident. Check the category before the team acts on it.",
+        "has_hag": false,
+        "organization_id": "@@env.ORGANIZATION_ID@@",
+        "payload": {
+          "evidence": [],
+          "linked_entities": [],
+          "summary": "{{ $json.category }} / {{ $json.subcategory }}: {{ $json.justification }}"
+        },
+        "priority": {
+          "color": "#1976d2",
+          "id": 2,
+          "name": "medium",
+          "title": "Medium"
+        },
+        "reminders": true,
+        "title": "Review support request: {{ $(\"Support webhook\").item.json.body.subject }}",
+        "type": {
+          "color": "#455a64",
+          "id": 12,
+          "name": "review",
+          "title": "Review"
+        }
+      },
+      "label": "Review classification",
+      "node_id": "node-review",
+      "operator_slug": "human.task.create",
+      "operator_version": "1.0.0",
+      "ports": [
+        {
+          "is_default": true,
+          "label": "Created",
+          "port_id": "created"
+        },
+        {
+          "label": "Error",
+          "port_id": "error"
+        }
+      ]
+    },
+    {
+      "config": {
+        "execution": {
+          "mode": "async"
+        },
+        "payload": {
+          "category": "{{ $(\"Classify request\").item.json.category }}",
+          "email": "{{ $(\"Support webhook\").item.json.body.email }}",
+          "subcategory": "{{ $(\"Classify request\").item.json.subcategory }}",
+          "subject": "{{ $(\"Support webhook\").item.json.body.subject }}"
+        },
+        "target_flow_definition_id": "@@ref.shared.notify@@"
+      },
+      "label": "Notify team",
+      "node_id": "node-notify",
+      "operator_slug": "workflow.chain",
+      "operator_version": "1.0.0",
+      "ports": [
+        {
+          "is_default": true,
+          "label": "Completed",
+          "port_id": "out"
+        },
+        {
+          "label": "Error",
+          "port_id": "error"
+        }
+      ]
+    }
+  ],
+  "editor_state": {
+    "node_positions": {
+      "node-classify": {
+        "x": 320,
+        "y": 0
+      },
+      "node-needs-review": {
+        "x": 640,
+        "y": 0
+      },
+      "node-notify": {
+        "x": 1280,
+        "y": 0
+      },
+      "node-review": {
+        "x": 960,
+        "y": 160
+      },
+      "node-webhook": {
+        "x": 0,
+        "y": 0
+      }
+    }
+  },
+  "name": "Support intake",
+  "organization_id": "@@env.ORGANIZATION_ID@@",
+  "slug": "support-intake",
+  "sommatic": {
+    "key": "support.intake",
+    "kind": "workflow",
+    "schema_version": "1.0"
+  },
+  "tags": [
+    "support",
+    "intake",
+    "example"
+  ]
+}

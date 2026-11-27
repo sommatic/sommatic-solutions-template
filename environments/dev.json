@@ -1,0 +1,22 @@
+{
+  "branch": "development",
+  "description": "Development installation. Reads the development branch.",
+  "name": "dev",
+  "resources": {
+    "shared.notify": "wf-flow-definition-xxxxxxxxxxxxxxx",
+    "support.intake": "wf-flow-definition-xxxxxxxxxxxxxxx",
+    "support.taxonomy": "knowledge-resource-xxxxxxxxxxxxxxx"
+  },
+  "secrets": {
+    "SUPPORT_WEBHOOK_TOKEN": {
+      "from": "live"
+    }
+  },
+  "variables": {
+    "LLM_PROVIDER_ID": "wf-llm-provider-xxxxxxxxxxxxxxx",
+    "NOTIFY_CREDENTIAL_ID": "pi-credential-xxxxxxxxxxxxxxx",
+    "NOTIFY_WEBHOOK_URL": "https://hooks.example.com/dev/support",
+    "ORGANIZATION_ID": "org-xxxxxxxxxxxxxxx",
+    "SUPPORT_REVIEWER": "support-lead@dev.example.com"
+  }
+}

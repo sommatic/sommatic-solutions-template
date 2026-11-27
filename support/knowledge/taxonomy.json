@@ -1,0 +1,89 @@
+{
+  "capabilities": {
+    "allowed_usage_modes": [],
+    "is_bindable": true,
+    "is_executable_reference": false,
+    "is_searchable": true,
+    "is_version_locked": false
+  },
+  "content": {
+    "format": "json",
+    "structured_data": {
+      "categories": [
+        {
+          "description": "Charges, invoices, refunds and payment methods.",
+          "name": "Billing",
+          "subcategories": [
+            {
+              "description": "The customer asks to reverse a charge.",
+              "name": "Refund"
+            },
+            {
+              "description": "The customer asks for or about an invoice.",
+              "name": "Invoice"
+            },
+            {
+              "description": "A card or transfer was declined or charged twice.",
+              "name": "Payment issue"
+            }
+          ]
+        },
+        {
+          "description": "The product does not work as expected.",
+          "name": "Technical",
+          "subcategories": [
+            {
+              "description": "The customer cannot sign in or lost access.",
+              "name": "Access"
+            },
+            {
+              "description": "A feature fails or returns an error.",
+              "name": "Bug"
+            },
+            {
+              "description": "The customer asks how to do something.",
+              "name": "How-to"
+            }
+          ]
+        },
+        {
+          "description": "Pricing, plans and new purchases.",
+          "name": "Sales",
+          "subcategories": [
+            {
+              "description": "The customer asks about prices or plans.",
+              "name": "Pricing"
+            },
+            {
+              "description": "The customer wants to buy more or upgrade.",
+              "name": "Upgrade"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "description": "Categories and subcategories used to triage inbound support requests.",
+  "governance": {},
+  "language": "en",
+  "metadata": {},
+  "name": "Support taxonomy",
+  "organization_id": "@@env.ORGANIZATION_ID@@",
+  "resource_type": {
+    "id": 4,
+    "name": "taxonomy",
+    "title": "Taxonomy"
+  },
+  "slug": "support-taxonomy",
+  "sommatic": {
+    "key": "support.taxonomy",
+    "kind": "knowledge-resource",
+    "schema_version": "1.0"
+  },
+  "source": null,
+  "tags": [
+    "support",
+    "taxonomy"
+  ],
+  "version": ""
+}

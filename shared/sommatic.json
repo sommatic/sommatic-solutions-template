@@ -1,0 +1,14 @@
+{
+  "name": "shared",
+  "resources": {
+    "workflows": [
+      {
+        "key": "shared.notify",
+        "path": "workflows/notify.json"
+      }
+    ]
+  },
+  "schema_version": "1.0",
+  "title": "Shared building blocks",
+  "version": "1.0.0"
+}

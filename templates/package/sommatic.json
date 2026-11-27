@@ -1,0 +1,20 @@
+{
+  "name": "my-package",
+  "resources": {
+    "knowledge": [
+      {
+        "key": "my-package.my-knowledge",
+        "path": "knowledge/my-knowledge.json"
+      }
+    ],
+    "workflows": [
+      {
+        "key": "my-package.my-workflow",
+        "path": "workflows/my-workflow.json"
+      }
+    ]
+  },
+  "schema_version": "1.0",
+  "title": "My package",
+  "version": "0.1.0"
+}

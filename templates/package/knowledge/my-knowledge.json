@@ -1,0 +1,30 @@
+{
+  "content": {
+    "format": "json",
+    "structured_data": {
+      "categories": [
+        {
+          "description": "Replace with what belongs to this category.",
+          "name": "Category A",
+          "subcategories": []
+        }
+      ]
+    }
+  },
+  "description": "Replace this description.",
+  "language": "en",
+  "name": "My knowledge",
+  "organization_id": "@@env.ORGANIZATION_ID@@",
+  "resource_type": {
+    "id": 4,
+    "name": "taxonomy",
+    "title": "Taxonomy"
+  },
+  "slug": "my-knowledge",
+  "sommatic": {
+    "key": "my-package.my-knowledge",
+    "kind": "knowledge-resource",
+    "schema_version": "1.0"
+  },
+  "tags": []
+}

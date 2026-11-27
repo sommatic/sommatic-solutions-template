@@ -1,0 +1,34 @@
+name: branch-policy
+
+# Allowed source branch per target branch:
+#   development ← feature/*   ·   qa ← development   ·   main ← qa
+# pull_request_target reads this file from the target branch, so a pull request cannot skip the rule by editing it.
+# The pull request code is never checked out; only branch names are read.
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, edited]
+    branches: [development, qa, main]
+
+permissions: {}
+
+jobs:
+  branch-policy:
+    # GitHub-hosted runner. If your organization uses its own runners, change this to `self-hosted`.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the source branch
+        shell: bash
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+        run: |
+          case "$BASE" in
+            development) allowed='feature/*'; [[ "$HEAD" == feature/* ]] && ok=1 ;;
+            qa) allowed='development'; [[ "$HEAD" == development ]] && ok=1 ;;
+            main) allowed='qa'; [[ "$HEAD" == qa ]] && ok=1 ;;
+          esac
+          if [[ -z "$ok" ]]; then
+            echo "::error::Branch $BASE only accepts pull requests from $allowed (this one comes from $HEAD)."
+            exit 1
+          fi
+          echo "OK: $HEAD → $BASE"

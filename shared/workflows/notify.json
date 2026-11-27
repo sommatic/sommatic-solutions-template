@@ -1,0 +1,135 @@
+{
+  "__export_version": "2.0",
+  "agent_profile_ids": [],
+  "business_purpose": "One place to change how teams are notified, reused by every package.",
+  "category": "sub-workflow",
+  "description": "Sub-workflow: formats a short message and posts it to the team channel webhook.",
+  "draft_edges": [
+    {
+      "from": {
+        "node_id": "node-from-caller",
+        "port": "out"
+      },
+      "id": "edge-caller-message",
+      "to": {
+        "node_id": "node-message",
+        "port": "in"
+      }
+    },
+    {
+      "from": {
+        "node_id": "node-message",
+        "port": "out"
+      },
+      "id": "edge-message-post",
+      "to": {
+        "node_id": "node-post",
+        "port": "in"
+      }
+    }
+  ],
+  "draft_nodes": [
+    {
+      "config": {
+        "accepted_caller_ids": [
+          "@@ref.support.intake@@"
+        ]
+      },
+      "description": "Called by workflow.chain with { category, subcategory, subject, email }.",
+      "label": "From caller",
+      "node_id": "node-from-caller",
+      "operator_slug": "workflow.trigger",
+      "operator_version": "1.0.0",
+      "ports": [
+        {
+          "is_default": true,
+          "label": "Received",
+          "port_id": "out"
+        },
+        {
+          "label": "Error",
+          "port_id": "error"
+        }
+      ]
+    },
+    {
+      "config": {
+        "template": "New {{category}} request ({{subcategory}}) from {{email}}: {{subject}}"
+      },
+      "label": "Compose message",
+      "node_id": "node-message",
+      "operator_slug": "data.template",
+      "operator_version": "1.0.0",
+      "ports": [
+        {
+          "is_default": true,
+          "label": "Rendered",
+          "port_id": "out"
+        },
+        {
+          "label": "Error",
+          "port_id": "error"
+        }
+      ]
+    },
+    {
+      "config": {
+        "body": {
+          "text": "{{ $json.text }}"
+        },
+        "connection_id": "@@env.NOTIFY_CREDENTIAL_ID@@",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "http_retry_backoff_ms": 1000,
+        "http_retry_max_attempts": 3,
+        "method": "POST",
+        "url": "@@env.NOTIFY_WEBHOOK_URL@@"
+      },
+      "label": "Post to channel",
+      "node_id": "node-post",
+      "operator_slug": "io.http",
+      "operator_version": "1.0.0",
+      "ports": [
+        {
+          "is_default": true,
+          "label": "Response",
+          "port_id": "out"
+        },
+        {
+          "label": "Error",
+          "port_id": "error"
+        }
+      ]
+    }
+  ],
+  "editor_state": {
+    "node_positions": {
+      "node-from-caller": {
+        "x": 0,
+        "y": 0
+      },
+      "node-message": {
+        "x": 320,
+        "y": 0
+      },
+      "node-post": {
+        "x": 640,
+        "y": 0
+      }
+    }
+  },
+  "name": "Notify team",
+  "organization_id": "@@env.ORGANIZATION_ID@@",
+  "slug": "shared-notify",
+  "sommatic": {
+    "key": "shared.notify",
+    "kind": "workflow",
+    "schema_version": "1.0"
+  },
+  "tags": [
+    "shared",
+    "notification",
+    "example"
+  ]
+}

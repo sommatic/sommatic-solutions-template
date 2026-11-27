@@ -1,0 +1,21 @@
+{
+  "json.schemas": [
+    {
+      "fileMatch": ["**/sommatic.json", "!**/templates/**"],
+      "url": "https://docs.sommatic.ai/schemas/git-sync/package.schema.json"
+    },
+    {
+      "fileMatch": ["environments/*.json"],
+      "url": "https://docs.sommatic.ai/schemas/git-sync/environment.schema.json"
+    },
+    {
+      "fileMatch": ["**/workflows/*.json", "**/knowledge/*.json"],
+      "url": "https://docs.sommatic.ai/schemas/git-sync/resource-header.schema.json"
+    }
+  ],
+  "files.insertFinalNewline": true,
+  "[json]": {
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true
+  }
+}
